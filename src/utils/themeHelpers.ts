@@ -8,6 +8,22 @@ export const BRAND_LOGOS = {
   dark: '/assets/aistudio/app_iocn_dark_7e764516.png',
 } as const;
 
+export const LIGHT_ONLY_AUTH_PATHS = [
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+] as const;
+
+export function isLightOnlyRoute(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  const cleanPath = pathname.split(/[?#]/)[0]?.replace(/\/+$/, '') || '/';
+  return LIGHT_ONLY_AUTH_PATHS.some(
+    (route) => cleanPath === route || cleanPath.startsWith(`${route}/`)
+  );
+}
+
 export function parseStoredThemeMode(raw: string | null | undefined): ThemeMode {
   if (raw === 'light' || raw === 'dark' || raw === 'system') {
     return raw;
@@ -19,6 +35,15 @@ export function resolveThemeMode(mode: ThemeMode, systemPrefersDark: boolean): R
   if (mode === 'light') return 'light';
   if (mode === 'dark') return 'dark';
   return systemPrefersDark ? 'dark' : 'light';
+}
+
+export function resolveEffectiveTheme(
+  mode: ThemeMode,
+  systemPrefersDark: boolean,
+  pathname?: string | null
+): ResolvedTheme {
+  if (isLightOnlyRoute(pathname)) return 'light';
+  return resolveThemeMode(mode, systemPrefersDark);
 }
 
 export function getLogoForTheme(resolvedTheme: ResolvedTheme): string {

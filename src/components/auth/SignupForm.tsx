@@ -121,10 +121,10 @@ export function SignupForm() {
       </div>
 
       <div className="space-y-1">
-        <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[#172554] dark:text-white">
+        <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[#172554]">
           Create Your Student Account
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-slate-600">
           Join our placement portal and explore career opportunities.
         </p>
       </div>
@@ -214,7 +214,7 @@ export function SignupForm() {
         </div>
 
         <div className="space-y-1.5 pt-0.5">
-          <label className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none leading-snug">
+          <label className="flex items-start gap-2.5 text-sm text-slate-600 cursor-pointer select-none leading-snug">
             <input
               type="checkbox"
               checked={acceptTerms}
@@ -228,7 +228,7 @@ export function SignupForm() {
             />
             <span>
               I agree to the{' '}
-              <span className="font-medium text-slate-800 dark:text-slate-100">
+              <span className="font-medium text-slate-800">
                 Terms and Conditions
               </span>{' '}
               of the Student Career &amp; Placement Portal.
@@ -262,11 +262,11 @@ export function SignupForm() {
         </PrimaryButton>
       </form>
 
-      <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center text-sm text-slate-600 dark:text-slate-400">
+      <div className="pt-2 border-t border-slate-100 text-center text-sm text-slate-600">
         Already have an account?{' '}
         <Link
           to="/login"
-          className="font-semibold text-[#2563EB] hover:text-[#1D4ED8] dark:text-[#60A5FA] hover:underline underline-offset-2"
+          className="font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline underline-offset-2"
         >
           Sign In
         </Link>

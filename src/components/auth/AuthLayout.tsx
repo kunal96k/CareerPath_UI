@@ -17,7 +17,7 @@ export function AuthLayout({
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-white dark:bg-[#0b1120] text-slate-900 dark:text-slate-100 flex flex-col lg:grid lg:grid-cols-12">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-white text-slate-900 flex flex-col lg:grid lg:grid-cols-12">
       {/* Desktop Left Visual & Value Panel (Light aesthetic, single-viewport fit) */}
       <aside className="hidden lg:flex lg:col-span-5 xl:col-span-6 h-full flex-col justify-between bg-[#F8FAFC] border-r border-slate-200/80 px-8 py-6 xl:px-14 xl:py-8 overflow-hidden">
         <div className="max-w-lg mx-auto w-full shrink-0">
@@ -85,9 +85,9 @@ export function AuthLayout({
       </aside>
 
       {/* Right Authentication Form Column */}
-      <main className="flex-1 lg:col-span-7 xl:col-span-6 lg:h-full lg:overflow-y-auto flex flex-col bg-white dark:bg-[#0b1120] px-4 py-6 sm:px-8 sm:py-8">
+      <main className="flex-1 lg:col-span-7 xl:col-span-6 lg:h-full lg:overflow-y-auto flex flex-col bg-white px-4 py-6 sm:px-8 sm:py-8">
         <div className={`w-full ${cardMaxWidthClass} mx-auto my-auto`}>
-          <div className="sm:rounded-2xl sm:border sm:border-slate-200/90 sm:bg-white sm:p-7 xl:p-8 sm:shadow-[0_4px_24px_rgba(23,37,84,0.06)] dark:sm:border-slate-800 dark:sm:bg-slate-900">
+          <div className="sm:rounded-2xl sm:border sm:border-slate-200/90 sm:bg-white sm:p-7 xl:p-8 sm:shadow-[0_4px_24px_rgba(23,37,84,0.06)]">
             {children}
           </div>
         </div>

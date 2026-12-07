@@ -46,11 +46,20 @@
     <script>
       (function () {
         try {
+          var isAuthRoute = /^\/(login|signup|forgot-password|reset-password|verify-email)(\/|$)/.test(
+            window.location.pathname || ''
+          );
           var saved = localStorage.getItem('careerpath_theme_mode');
           var mode = saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
           var prefersDark =
             window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+          var resolved = isAuthRoute
+            ? 'light'
+            : mode === 'system'
+              ? prefersDark
+                ? 'dark'
+                : 'light'
+              : mode;
           document.documentElement.classList.toggle('dark', resolved === 'dark');
           document.documentElement.dataset.theme = resolved;
           document.documentElement.style.colorScheme = resolved;

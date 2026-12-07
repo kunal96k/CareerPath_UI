@@ -1,8 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   getLogoForTheme,
   parseStoredThemeMode,
-  resolveThemeMode,
+  resolveEffectiveTheme,
   THEME_STORAGE_KEY,
   type ResolvedTheme,
   type ThemeMode,
@@ -35,6 +36,7 @@ function readInitialMode(): ThemeMode {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
   const [mode, setModeState] = useState<ThemeMode>(readInitialMode);
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(getSystemPrefersDark);
 
@@ -51,7 +53,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
-  const resolvedTheme: ResolvedTheme = resolveThemeMode(mode, systemPrefersDark);
+  const resolvedTheme: ResolvedTheme = resolveEffectiveTheme(mode, systemPrefersDark, pathname);
   const systemTheme: ResolvedTheme = systemPrefersDark ? 'dark' : 'light';
   const logoUrl = getLogoForTheme(resolvedTheme);
 

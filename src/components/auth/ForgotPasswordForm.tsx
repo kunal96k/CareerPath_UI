@@ -123,7 +123,7 @@ export function ForgotPasswordForm({
         <button
           type="button"
           onClick={onBackToSignIn}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#172554] dark:text-slate-400 dark:hover:text-white py-2 cursor-pointer transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#172554] py-2 cursor-pointer transition-colors"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to Sign In</span>
@@ -134,7 +134,7 @@ export function ForgotPasswordForm({
     return (
       <Link
         to="/login"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#172554] dark:text-slate-400 dark:hover:text-white py-2 transition-colors"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#172554] py-2 transition-colors"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         <span>Back to Sign In</span>
@@ -155,13 +155,13 @@ export function ForgotPasswordForm({
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-medium text-slate-500">
               {modeCopy.forgotHint}
             </p>
-            <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[#172554] dark:text-white">
+            <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[#172554]">
               Check Your Email
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               {GENERIC_RESET_CONFIRMATION}
             </p>
           </div>
@@ -184,14 +184,14 @@ export function ForgotPasswordForm({
           </PrimaryButton>
         </div>
 
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
+        <div className="pt-2 border-t border-slate-100 text-center">
           <button
             type="button"
             onClick={() => {
               setSent(false);
               setCooldown(0);
             }}
-            className="text-xs sm:text-sm font-medium text-[#2563EB] hover:text-[#1D4ED8] dark:text-[#60A5FA] hover:underline underline-offset-2 py-1.5 cursor-pointer"
+            className="text-xs sm:text-sm font-medium text-[#2563EB] hover:text-[#1D4ED8] hover:underline underline-offset-2 py-1.5 cursor-pointer"
           >
             Use a different email address
           </button>
@@ -207,17 +207,17 @@ export function ForgotPasswordForm({
       </div>
 
       <div className="space-y-2.5">
-        <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] border border-blue-100 dark:bg-blue-500/15 dark:text-[#60A5FA] dark:border-blue-500/25">
+        <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] border border-blue-100">
           <KeyRound className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="space-y-1">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-medium text-slate-500">
             {modeCopy.forgotHint}
           </p>
-          <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[#172554] dark:text-white">
+          <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[#172554]">
             Forgot Your Password?
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="text-sm text-slate-600 leading-relaxed">
             Enter your registered email address and we&apos;ll help you reset your password.
           </p>
         </div>
@@ -253,7 +253,7 @@ export function ForgotPasswordForm({
         </PrimaryButton>
       </form>
 
-      <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
+      <div className="pt-2 border-t border-slate-100 text-center">
         {renderBackAction('link')}
       </div>
     </div>

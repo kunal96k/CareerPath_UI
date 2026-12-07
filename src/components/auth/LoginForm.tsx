@@ -200,15 +200,15 @@ export function LoginForm({ mode, onModeChange, onForgotPassword }: LoginFormPro
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA]">
+            <p className="text-xs font-semibold text-[#2563EB]">
               Verified Administrator Session
             </p>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
               Signed In as Admin
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               Authenticated as{' '}
-              <span className="font-semibold text-slate-900 dark:text-white break-all">
+              <span className="font-semibold text-slate-900 break-all">
                 {adminSession.email}
               </span>
               . Your placement administrator session is active and kept separate from student
@@ -249,10 +249,10 @@ export function LoginForm({ mode, onModeChange, onForgotPassword }: LoginFormPro
 
       {/* Dynamic Heading & Subtitle */}
       <div className="space-y-1.5">
-        <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[#172554] dark:text-white">
+        <h1 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[#172554]">
           {copy.heading}
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+        <p className="text-sm text-slate-600 leading-relaxed">
           {copy.subtitle}
         </p>
       </div>
@@ -295,7 +295,7 @@ export function LoginForm({ mode, onModeChange, onForgotPassword }: LoginFormPro
         />
 
         <div className="flex items-center justify-between gap-2 pt-0.5">
-          <label className="inline-flex items-center gap-2 min-h-[40px] text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2 min-h-[40px] text-sm text-slate-700 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={rememberMe}
@@ -308,7 +308,7 @@ export function LoginForm({ mode, onModeChange, onForgotPassword }: LoginFormPro
           <button
             type="button"
             onClick={onForgotPassword}
-            className="text-sm font-medium text-[#2563EB] hover:text-[#1D4ED8] dark:text-[#60A5FA] dark:hover:text-blue-300 hover:underline underline-offset-2 whitespace-nowrap py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md"
+            className="text-sm font-medium text-[#2563EB] hover:text-[#1D4ED8] hover:underline underline-offset-2 whitespace-nowrap py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-md"
           >
             Forgot password?
           </button>
@@ -340,17 +340,17 @@ export function LoginForm({ mode, onModeChange, onForgotPassword }: LoginFormPro
       {/* One-Click Demo Credentials */}
       <div
         data-testid="demo-credentials-panel"
-        className="rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC]/85 dark:bg-[#0F172A]/90 p-3 space-y-2.5"
+        className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/85 p-3 space-y-2.5"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E293B]">
             <KeyRound
-              className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#60A5FA]"
+              className="h-3.5 w-3.5 text-[#2563EB]"
               aria-hidden="true"
             />
             Demo Credentials
           </span>
-          <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+          <span className="text-[11px] text-[#64748B]">
             Click to autofill
           </span>
         </div>
@@ -363,18 +363,18 @@ export function LoginForm({ mode, onModeChange, onForgotPassword }: LoginFormPro
             data-testid="demo-fill-student"
             className={`group flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/30 ${
               mode === 'student'
-                ? 'border-[#93C5FD] bg-[#EFF6FF]/75 hover:bg-[#DBEAFE]/70 dark:border-[#3B82F6]/60 dark:bg-[#1A2742] dark:hover:bg-[#1E293B]'
-                : 'border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#CBD5E1] hover:bg-[#F1F5F9] dark:border-[#334155] dark:bg-[#111827] dark:hover:bg-[#1E293B]'
+                ? 'border-[#93C5FD] bg-[#EFF6FF]/75 hover:bg-[#DBEAFE]/70'
+                : 'border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#CBD5E1] hover:bg-[#F1F5F9]'
             }`}
           >
-            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#DBEAFE] text-[#2563EB] dark:bg-[#3B82F6]/20 dark:text-[#60A5FA]">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#DBEAFE] text-[#2563EB]">
               <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] leading-tight">
+              <span className="block text-xs font-semibold text-[#0F172A] leading-tight">
                 Student Demo
               </span>
-              <span className="block text-[10px] font-mono text-[#64748B] dark:text-[#94A3B8] truncate mt-0.5">
+              <span className="block text-[10px] font-mono text-[#64748B] truncate mt-0.5">
                 {DEMO_LOGIN_CREDENTIALS.student.email}
               </span>
             </span>
@@ -387,18 +387,18 @@ export function LoginForm({ mode, onModeChange, onForgotPassword }: LoginFormPro
             data-testid="demo-fill-admin"
             className={`group flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/30 ${
               mode === 'admin'
-                ? 'border-[#93C5FD] bg-[#EFF6FF]/75 hover:bg-[#DBEAFE]/70 dark:border-[#3B82F6]/60 dark:bg-[#1A2742] dark:hover:bg-[#1E293B]'
-                : 'border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#CBD5E1] hover:bg-[#F1F5F9] dark:border-[#334155] dark:bg-[#111827] dark:hover:bg-[#1E293B]'
+                ? 'border-[#93C5FD] bg-[#EFF6FF]/75 hover:bg-[#DBEAFE]/70'
+                : 'border-[#E2E8F0] bg-[#FFFFFF] hover:border-[#CBD5E1] hover:bg-[#F1F5F9]'
             }`}
           >
-            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#E0E7FF] text-[#4F46E5] dark:bg-[#6366F1]/20 dark:text-[#A5B4FC]">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#E0E7FF] text-[#4F46E5]">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] leading-tight">
+              <span className="block text-xs font-semibold text-[#0F172A] leading-tight">
                 Admin Demo
               </span>
-              <span className="block text-[10px] font-mono text-[#64748B] dark:text-[#94A3B8] truncate mt-0.5">
+              <span className="block text-[10px] font-mono text-[#64748B] truncate mt-0.5">
                 {DEMO_LOGIN_CREDENTIALS.admin.email}
               </span>
             </span>
@@ -407,19 +407,19 @@ export function LoginForm({ mode, onModeChange, onForgotPassword }: LoginFormPro
       </div>
 
       {/* Contextual Footer Note (Maintains consistent form height across modes) */}
-      <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center text-sm text-slate-600 dark:text-slate-400">
+      <div className="pt-2 border-t border-slate-100 text-center text-sm text-slate-600">
         {mode === 'student' ? (
           <p>
             Don&apos;t have an account?{' '}
             <Link
               to="/signup"
-              className="font-semibold text-[#2563EB] hover:text-[#1D4ED8] dark:text-[#60A5FA] hover:underline underline-offset-2"
+              className="font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline underline-offset-2"
             >
               Create Account
             </Link>
           </p>
         ) : (
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-500">
             Authorized institute personnel only. Contact placement cell support for access.
           </p>
         )}

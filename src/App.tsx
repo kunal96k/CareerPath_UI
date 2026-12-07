@@ -17,8 +17,8 @@ import { AuthRoutes } from './routes/AuthRoutes';
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <BrowserRouter>
+    <BrowserRouter>
+      <ThemeProvider>
         <FloatingNotificationProvider>
           <AuthProvider>
             <NotificationProvider>
@@ -46,7 +46,7 @@ export default function App() {
             </NotificationProvider>
           </AuthProvider>
         </FloatingNotificationProvider>
-      </BrowserRouter>
-    </ThemeProvider>
+      </ThemeProvider>
+    </BrowserRouter>
   );
 }
