@@ -10,7 +10,6 @@ import {
   Eye,
   FileEdit,
   Megaphone,
-  MoreVertical,
   Pin,
   Plus,
   RotateCcw,
@@ -43,6 +42,7 @@ import {
   downloadTextFile,
 } from '../../components/admin/students/StudentSharedComponents';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { TableActionMenu } from '../../components/common/TableActionMenu';
 import { useAdminAnnouncements } from '../../context/AdminAnnouncementsContext';
 import { useAdminStudents } from '../../context/AdminStudentsContext';
 import {
@@ -153,23 +153,6 @@ export function AdminAllAnnouncements() {
   useEffect(() => {
     setPage(1);
   }, [filters, pageSize]);
-
-  useEffect(() => {
-    if (!openMenuId) return;
-    const handleOutside = (e: MouseEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (!t?.closest('[data-announcement-menu]')) setOpenMenuId(null);
-    };
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenMenuId(null);
-    };
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEsc);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEsc);
-    };
-  }, [openMenuId]);
 
   const updateFilter = <K extends keyof AnnouncementFilterCriteria>(
     key: K,
@@ -506,11 +489,8 @@ export function AdminAllAnnouncements() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
-                    {paginated.pageItems.map((item, idx) => {
+                    {paginated.pageItems.map((item) => {
                       const effStatus = resolveEffectiveAnnouncementStatus(item);
-                      const openUpward =
-                        paginated.pageItems.length > 2 &&
-                        idx >= paginated.pageItems.length - 2;
 
                       return (
                         <tr key={item.id} className="hover:bg-slate-50/70 transition-colors">
@@ -560,10 +540,7 @@ export function AdminAllAnnouncements() {
                             <AnnouncementStatusBadge status={effStatus} />
                           </td>
                           <td className="px-2.5 py-2.5 text-right">
-                            <div
-                              className="relative inline-flex items-center justify-end gap-1"
-                              data-announcement-menu
-                            >
+                            <div className="relative inline-flex items-center justify-end gap-1">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -575,144 +552,134 @@ export function AdminAllAnnouncements() {
                               >
                                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
-                              <button
-                                type="button"
-                                onClick={() =>
+                              <TableActionMenu
+                                isOpen={openMenuId === item.id}
+                                onToggle={() =>
                                   setOpenMenuId((prev) => (prev === item.id ? null : item.id))
                                 }
-                                aria-label={`More actions for ${item.title}`}
-                                aria-expanded={openMenuId === item.id}
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 cursor-pointer"
+                                onClose={() => setOpenMenuId(null)}
+                                triggerAriaLabel={`More actions for ${item.title}`}
+                                iconVariant="vertical"
+                                menuClassName="w-48 text-left text-xs"
                               >
-                                <MoreVertical className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-
-                              {openMenuId === item.id && (
-                                <div
-                                  role="menu"
-                                  className={`absolute right-0 z-30 w-48 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg text-left text-xs ${
-                                    openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-                                  }`}
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setDetailsState({ id: item.id, tab: 'details' });
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
                                 >
+                                  <Eye className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>View Announcement</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    navigate(`/admin/announcements/create?edit=${item.id}`);
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Edit3 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>Edit Announcement</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setDetailsState({ id: item.id, tab: 'preview' });
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Megaphone className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+                                  <span>Preview Student View</span>
+                                </button>
+                                {effStatus !== 'Published' && effStatus !== 'Archived' && (
                                   <button
                                     type="button"
                                     role="menuitem"
                                     onClick={() => {
                                       setOpenMenuId(null);
-                                      setDetailsState({ id: item.id, tab: 'details' });
+                                      handlePublish(item);
+                                    }}
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-emerald-700 hover:bg-emerald-50 cursor-pointer"
+                                  >
+                                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Publish</span>
+                                  </button>
+                                )}
+                                {effStatus !== 'Archived' && (
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      setScheduleTarget(item);
                                     }}
                                     className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
                                   >
-                                    <Eye className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>View Announcement</span>
+                                    <CalendarClock className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+                                    <span>Schedule</span>
                                   </button>
+                                )}
+                                {effStatus === 'Published' && (
                                   <button
                                     type="button"
                                     role="menuitem"
                                     onClick={() => {
                                       setOpenMenuId(null);
-                                      navigate(`/admin/announcements/create?edit=${item.id}`);
+                                      handleUnpublish(item);
+                                    }}
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-amber-800 hover:bg-amber-50 cursor-pointer"
+                                  >
+                                    <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Unpublish</span>
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    handleDuplicate(item);
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Copy className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>Duplicate</span>
+                                </button>
+                                {effStatus !== 'Archived' && (
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      setArchiveTarget(item);
                                     }}
                                     className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
                                   >
-                                    <Edit3 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>Edit Announcement</span>
+                                    <Archive className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                    <span>Archive</span>
                                   </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      setDetailsState({ id: item.id, tab: 'preview' });
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Megaphone className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
-                                    <span>Preview Student View</span>
-                                  </button>
-                                  {effStatus !== 'Published' && effStatus !== 'Archived' && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setOpenMenuId(null);
-                                        handlePublish(item);
-                                      }}
-                                      className="w-full flex items-center gap-2 px-3 py-2 text-emerald-700 hover:bg-emerald-50 cursor-pointer"
-                                    >
-                                      <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Publish</span>
-                                    </button>
-                                  )}
-                                  {effStatus !== 'Archived' && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setOpenMenuId(null);
-                                        setScheduleTarget(item);
-                                      }}
-                                      className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                    >
-                                      <CalendarClock className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
-                                      <span>Schedule</span>
-                                    </button>
-                                  )}
-                                  {effStatus === 'Published' && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setOpenMenuId(null);
-                                        handleUnpublish(item);
-                                      }}
-                                      className="w-full flex items-center gap-2 px-3 py-2 text-amber-800 hover:bg-amber-50 cursor-pointer"
-                                    >
-                                      <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Unpublish</span>
-                                    </button>
-                                  )}
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      handleDuplicate(item);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Copy className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>Duplicate</span>
-                                  </button>
-                                  {effStatus !== 'Archived' && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setOpenMenuId(null);
-                                        setArchiveTarget(item);
-                                      }}
-                                      className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                    >
-                                      <Archive className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                      <span>Archive</span>
-                                    </button>
-                                  )}
-                                  <div className="my-1 border-t border-slate-100" />
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      setDeleteTarget(item);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-rose-700 hover:bg-rose-50 cursor-pointer"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
-                                    <span>Delete</span>
-                                  </button>
-                                </div>
-                              )}
+                                )}
+                                <div className="my-1 border-t border-slate-100" />
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setDeleteTarget(item);
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-rose-700 hover:bg-rose-50 cursor-pointer"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
+                                  <span>Delete</span>
+                                </button>
+                              </TableActionMenu>
                             </div>
                           </td>
                         </tr>

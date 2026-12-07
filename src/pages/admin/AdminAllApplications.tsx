@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Award,
   ClipboardList,
@@ -9,7 +9,6 @@ import {
   Gift,
   History,
   MessageSquarePlus,
-  MoreHorizontal,
   RefreshCw,
   Search,
   Sparkles,
@@ -35,6 +34,7 @@ import {
   type StatStripItem,
 } from '../../components/admin/students/StudentSharedComponents';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { TableActionMenu } from '../../components/common/TableActionMenu';
 import {
   APPLICATIONS_REFERENCE_DATE,
   computeAllApplicationsStats,
@@ -71,27 +71,6 @@ export function AdminAllApplications() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const menuContainerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
-      if (
-        menuContainerRef.current &&
-        !menuContainerRef.current.contains(e.target as Node)
-      ) {
-        setOpenMenuId(null);
-      }
-    };
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenMenuId(null);
-    };
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEsc);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEsc);
-    };
-  }, []);
 
   const stats = useMemo(() => computeAllApplicationsStats(applications), [applications]);
 
@@ -288,7 +267,7 @@ export function AdminAllApplications() {
           ) : (
             <>
               {/* Desktop Table */}
-              <div className="hidden lg:block overflow-x-auto" ref={menuContainerRef}>
+              <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200/80 bg-slate-50/70 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">
@@ -322,13 +301,10 @@ export function AdminAllApplications() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
-                    {pagination.pageItems.map((app, rowIdx) => {
+                    {pagination.pageItems.map((app) => {
                       const student = lookups.studentsById.get(app.studentRecordId);
                       const job = lookups.jobsById.get(app.jobId);
                       const company = lookups.companiesById.get(app.companyId);
-                      const openUpward =
-                        pagination.pageItems.length > 2 &&
-                        rowIdx >= pagination.pageItems.length - 2;
                       const menuOpen = openMenuId === app.id;
 
                       return (
@@ -406,180 +382,168 @@ export function AdminAllApplications() {
                               >
                                 <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
-                              <button
-                                type="button"
-                                aria-label={`More actions for ${student?.fullName ?? app.applicationCode}`}
-                                aria-expanded={menuOpen}
-                                aria-haspopup="menu"
-                                onClick={() => setOpenMenuId(menuOpen ? null : app.id)}
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 cursor-pointer"
+                              <TableActionMenu
+                                isOpen={menuOpen}
+                                onToggle={() => setOpenMenuId(menuOpen ? null : app.id)}
+                                onClose={() => setOpenMenuId(null)}
+                                triggerAriaLabel={`More actions for ${student?.fullName ?? app.applicationCode}`}
+                                menuClassName="w-52 text-left"
                               >
-                                <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-
-                              {menuOpen && (
-                                <div
-                                  role="menu"
-                                  className={`absolute right-0 z-30 w-52 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg text-left ${
-                                    openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-                                  }`}
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    openDetails(app, 'overview');
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
                                 >
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      openDetails(app, 'overview');
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Eye className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
-                                    <span>View Application</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      openProfileForApp(app);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <User className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                                    <span>View Student Profile</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      openResume(app);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <FileText className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                                    <span>View Resume</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      handleDownloadSubmittedResume(app);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Download className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                                    <span>Download Submitted Resume</span>
-                                  </button>
+                                  <Eye className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+                                  <span>View Application</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    openProfileForApp(app);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <User className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                                  <span>View Student Profile</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    openResume(app);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <FileText className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                                  <span>View Resume</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    handleDownloadSubmittedResume(app);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Download className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                                  <span>Download Submitted Resume</span>
+                                </button>
 
-                                  <div className="my-1 border-t border-slate-100" />
+                                <div className="my-1 border-t border-slate-100" />
 
-                                  {app.status === 'Applied' && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setOpenMenuId(null);
-                                        requestStatusChange(app, 'Under Review');
-                                      }}
-                                      className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-50 cursor-pointer"
-                                    >
-                                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Move to Under Review</span>
-                                    </button>
-                                  )}
-                                  {app.status === 'Under Review' && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setOpenMenuId(null);
-                                        requestStatusChange(app, 'Shortlisted');
-                                      }}
-                                      className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 cursor-pointer"
-                                    >
-                                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Mark as Shortlisted</span>
-                                    </button>
-                                  )}
-                                  {app.status === 'Shortlisted' && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setOpenMenuId(null);
-                                        requestStatusChange(app, 'Selected');
-                                      }}
-                                      className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-50 cursor-pointer"
-                                    >
-                                      <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Mark as Selected</span>
-                                    </button>
-                                  )}
-                                  {app.status === 'Selected' && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setOpenMenuId(null);
-                                        openOffer(app);
-                                      }}
-                                      className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 cursor-pointer"
-                                    >
-                                      <Gift className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Mark as Offered</span>
-                                    </button>
-                                  )}
-                                  {(app.status === 'Applied' ||
-                                    app.status === 'Under Review' ||
-                                    app.status === 'Shortlisted' ||
-                                    app.status === 'Selected') && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setOpenMenuId(null);
-                                        openReject(app);
-                                      }}
-                                      className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
-                                    >
-                                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Reject Application</span>
-                                    </button>
-                                  )}
-
-                                  <div className="my-1 border-t border-slate-100" />
-
+                                {app.status === 'Applied' && (
                                   <button
                                     type="button"
                                     role="menuitem"
                                     onClick={() => {
                                       setOpenMenuId(null);
-                                      openRemark(app);
+                                      requestStatusChange(app, 'Under Review');
                                     }}
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-50 cursor-pointer"
                                   >
-                                    <MessageSquarePlus
-                                      className="h-3.5 w-3.5 text-slate-500"
-                                      aria-hidden="true"
-                                    />
-                                    <span>Add Internal Remark</span>
+                                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Move to Under Review</span>
                                   </button>
+                                )}
+                                {app.status === 'Under Review' && (
                                   <button
                                     type="button"
                                     role="menuitem"
                                     onClick={() => {
                                       setOpenMenuId(null);
-                                      openDetails(app, 'timeline');
+                                      requestStatusChange(app, 'Shortlisted');
                                     }}
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 cursor-pointer"
                                   >
-                                    <History className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                                    <span>View Application History</span>
+                                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Mark as Shortlisted</span>
                                   </button>
-                                </div>
-                              )}
+                                )}
+                                {app.status === 'Shortlisted' && (
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      requestStatusChange(app, 'Selected');
+                                    }}
+                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-50 cursor-pointer"
+                                  >
+                                    <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Mark as Selected</span>
+                                  </button>
+                                )}
+                                {app.status === 'Selected' && (
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      openOffer(app);
+                                    }}
+                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 cursor-pointer"
+                                  >
+                                    <Gift className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Mark as Offered</span>
+                                  </button>
+                                )}
+                                {(app.status === 'Applied' ||
+                                  app.status === 'Under Review' ||
+                                  app.status === 'Shortlisted' ||
+                                  app.status === 'Selected') && (
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      openReject(app);
+                                    }}
+                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                                  >
+                                    <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Reject Application</span>
+                                  </button>
+                                )}
+
+                                <div className="my-1 border-t border-slate-100" />
+
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    openRemark(app);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <MessageSquarePlus
+                                    className="h-3.5 w-3.5 text-slate-500"
+                                    aria-hidden="true"
+                                  />
+                                  <span>Add Internal Remark</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    openDetails(app, 'timeline');
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <History className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                                  <span>View Application History</span>
+                                </button>
+                              </TableActionMenu>
                             </div>
                           </td>
                         </tr>

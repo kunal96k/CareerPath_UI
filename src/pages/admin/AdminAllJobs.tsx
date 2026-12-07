@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -9,7 +9,6 @@ import {
   Edit3,
   Eye,
   FileEdit,
-  MoreHorizontal,
   PauseCircle,
   Plus,
   RefreshCw,
@@ -28,6 +27,7 @@ import {
   JobStatusBadge,
 } from '../../components/admin/jobs/JobSharedComponents';
 import { StudentJobPreviewModal } from '../../components/admin/jobs/StudentJobPreviewModal';
+import { TableActionMenu } from '../../components/common/TableActionMenu';
 import {
   ConfirmDialog,
   StudentsPageHeader,
@@ -99,25 +99,6 @@ export function AdminAllJobs() {
     type: 'delete' | 'close' | 'pause';
     job: AdminJobRecord;
   } | null>(null);
-
-  const menuContainerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const handleOutside = (event: MouseEvent) => {
-      if (menuContainerRef.current && !menuContainerRef.current.contains(event.target as Node)) {
-        setOpenMenuId(null);
-      }
-    };
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenMenuId(null);
-    };
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, []);
 
   const companyById = useMemo(
     () => new Map(companies.map((c) => [c.id, c])),
@@ -520,7 +501,7 @@ export function AdminAllJobs() {
               </div>
             </div>
           ) : (
-            <div ref={menuContainerRef}>
+            <div>
               {/* Desktop Table */}
               <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
@@ -562,13 +543,10 @@ export function AdminAllJobs() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
-                    {pagination.pageItems.map((job, rowIdx) => {
+                    {pagination.pageItems.map((job) => {
                       const company = companyById.get(job.companyId);
                       const effectiveStatus = resolveEffectiveJobStatus(job, JOBS_REFERENCE_DATE);
                       const menuOpen = openMenuId === job.id;
-                      const openUpward =
-                        pagination.pageItems.length > 2 &&
-                        rowIdx >= pagination.pageItems.length - 2;
 
                       return (
                         <tr
@@ -639,144 +617,133 @@ export function AdminAllJobs() {
                           </td>
                           <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
                             <div className="relative inline-block text-left">
-                              <button
-                                type="button"
-                                aria-label={`Actions for ${job.title}`}
-                                aria-expanded={menuOpen}
-                                aria-haspopup="menu"
-                                onClick={() => setOpenMenuId(menuOpen ? null : job.id)}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
+                              <TableActionMenu
+                                isOpen={menuOpen}
+                                onToggle={() => setOpenMenuId(menuOpen ? null : job.id)}
+                                onClose={() => setOpenMenuId(null)}
+                                triggerAriaLabel={`Actions for ${job.title}`}
+                                triggerSize="md"
+                                menuClassName="w-52 text-left"
                               >
-                                <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-                              </button>
-
-                              {menuOpen && (
-                                <div
-                                  role="menu"
-                                  className={`absolute right-0 z-30 w-52 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg ${
-                                    openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-                                  }`}
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setSelectedJobId(job.id);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
                                 >
+                                  <Briefcase className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>View Job</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    navigate(`/admin/jobs/create?edit=${job.id}`);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Edit3 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>Edit Job</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setPreviewJobId(job.id);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Eye className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+                                  <span>Preview Student View</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setApplicationsJobId(job.id);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>View Applications ({job.applicationsCount})</span>
+                                </button>
+
+                                <div className="my-1 border-t border-slate-100" />
+
+                                {(effectiveStatus === 'Draft' || effectiveStatus === 'Paused') && (
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => handlePublish(job)}
+                                    className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 cursor-pointer"
+                                  >
+                                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Publish Job</span>
+                                  </button>
+                                )}
+
+                                {effectiveStatus === 'Published' && (
                                   <button
                                     type="button"
                                     role="menuitem"
                                     onClick={() => {
                                       setOpenMenuId(null);
-                                      setSelectedJobId(job.id);
+                                      setPendingAction({ type: 'pause', job });
                                     }}
-                                    className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                    className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-amber-800 hover:bg-amber-50 cursor-pointer"
                                   >
-                                    <Briefcase className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>View Job</span>
+                                    <PauseCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Pause Job</span>
                                   </button>
+                                )}
+
+                                {(effectiveStatus === 'Published' ||
+                                  effectiveStatus === 'Paused') && (
                                   <button
                                     type="button"
                                     role="menuitem"
                                     onClick={() => {
                                       setOpenMenuId(null);
-                                      navigate(`/admin/jobs/create?edit=${job.id}`);
+                                      setPendingAction({ type: 'close', job });
                                     }}
                                     className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
                                   >
-                                    <Edit3 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>Edit Job</span>
+                                    <XCircle className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                    <span>Close Job</span>
                                   </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      setPreviewJobId(job.id);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Eye className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
-                                    <span>Preview Student View</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      setApplicationsJobId(job.id);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>View Applications ({job.applicationsCount})</span>
-                                  </button>
+                                )}
 
-                                  <div className="my-1 border-t border-slate-100" />
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => handleDuplicate(job)}
+                                  className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Copy className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>Duplicate Job</span>
+                                </button>
 
-                                  {(effectiveStatus === 'Draft' || effectiveStatus === 'Paused') && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => handlePublish(job)}
-                                      className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 cursor-pointer"
-                                    >
-                                      <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Publish Job</span>
-                                    </button>
-                                  )}
+                                <div className="my-1 border-t border-slate-100" />
 
-                                  {effectiveStatus === 'Published' && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setOpenMenuId(null);
-                                        setPendingAction({ type: 'pause', job });
-                                      }}
-                                      className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-amber-800 hover:bg-amber-50 cursor-pointer"
-                                    >
-                                      <PauseCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>Pause Job</span>
-                                    </button>
-                                  )}
-
-                                  {(effectiveStatus === 'Published' ||
-                                    effectiveStatus === 'Paused') && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setOpenMenuId(null);
-                                        setPendingAction({ type: 'close', job });
-                                      }}
-                                      className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                    >
-                                      <XCircle className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                      <span>Close Job</span>
-                                    </button>
-                                  )}
-
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => handleDuplicate(job)}
-                                    className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Copy className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>Duplicate Job</span>
-                                  </button>
-
-                                  <div className="my-1 border-t border-slate-100" />
-
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      setPendingAction({ type: 'delete', job });
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>Delete Job</span>
-                                  </button>
-                                </div>
-                              )}
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setPendingAction({ type: 'delete', job });
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Delete Job</span>
+                                </button>
+                              </TableActionMenu>
                             </div>
                           </td>
                         </tr>

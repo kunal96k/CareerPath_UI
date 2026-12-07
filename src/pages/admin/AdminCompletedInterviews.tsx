@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Briefcase,
   CalendarCheck,
@@ -8,7 +8,6 @@ import {
   Clock,
   Eye,
   Info,
-  MoreHorizontal,
   PauseCircle,
   User,
   XCircle,
@@ -32,6 +31,7 @@ import {
   ToastBanner,
   type StatStripItem,
 } from '../../components/admin/students/StudentSharedComponents';
+import { TableActionMenu } from '../../components/common/TableActionMenu';
 import {
   INTERVIEW_RESULT_OPTIONS,
   type InterviewResult,
@@ -68,27 +68,6 @@ export function AdminCompletedInterviews() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const menuContainerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
-      if (
-        menuContainerRef.current &&
-        !menuContainerRef.current.contains(e.target as Node)
-      ) {
-        setOpenMenuId(null);
-      }
-    };
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenMenuId(null);
-    };
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEsc);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEsc);
-    };
-  }, []);
 
   const completedBase = useMemo(
     () => interviews.filter((item) => item.status === 'Completed'),
@@ -234,7 +213,7 @@ export function AdminCompletedInterviews() {
           ) : (
             <>
               {/* Desktop Table */}
-              <div className="hidden lg:block overflow-x-auto" ref={menuContainerRef}>
+              <div className="hidden lg:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200/80 bg-slate-50/70 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
@@ -268,16 +247,13 @@ export function AdminCompletedInterviews() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-[11.5px]">
-                    {pagination.pageItems.map((item, rowIdx) => {
+                    {pagination.pageItems.map((item) => {
                       const student = lookups.studentsById.get(item.studentRecordId);
                       const job = lookups.jobsById.get(item.jobId);
                       const company = lookups.companiesById.get(item.companyId);
                       const primaryMember =
                         item.panelMembers.find((m) => m.isPrimary) ?? item.panelMembers[0];
                       const avgScore = calculateAverageFeedbackScore(item.feedback);
-                      const openUpward =
-                        pagination.pageItems.length > 2 &&
-                        rowIdx >= pagination.pageItems.length - 2;
                       const menuOpen = openMenuId === item.id;
 
                       return (
@@ -386,103 +362,91 @@ export function AdminCompletedInterviews() {
                                 <ClipboardCheck className="h-3 w-3" aria-hidden="true" />
                                 <span>{item.feedback ? 'Feedback' : 'Add Feedback'}</span>
                               </button>
-                              <button
-                                type="button"
-                                aria-label={`More actions for ${item.interviewCode}`}
-                                aria-expanded={menuOpen}
-                                aria-haspopup="menu"
-                                onClick={() => setOpenMenuId(menuOpen ? null : item.id)}
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 cursor-pointer"
+                              <TableActionMenu
+                                isOpen={menuOpen}
+                                onToggle={() => setOpenMenuId(menuOpen ? null : item.id)}
+                                onClose={() => setOpenMenuId(null)}
+                                triggerAriaLabel={`More actions for ${item.interviewCode}`}
+                                menuClassName="w-52 text-left"
                               >
-                                <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-
-                              {menuOpen && (
-                                <div
-                                  role="menu"
-                                  className={`absolute right-0 z-30 w-52 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg text-left ${
-                                    openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-                                  }`}
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    openDetails(item, 'overview');
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
                                 >
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      openDetails(item, 'overview');
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Eye className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
-                                    <span>View Interview Details</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      openDetails(item, 'feedback');
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <ClipboardCheck className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                                    <span>View Feedback</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      openFeedback(item);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-[#2563EB] hover:bg-blue-50 cursor-pointer"
-                                  >
-                                    <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>
-                                      {item.feedback ? 'Edit Feedback & Result' : 'Add Feedback'}
-                                    </span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      openScheduleNextRound(item);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 cursor-pointer"
-                                  >
-                                    <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>Schedule Next Round</span>
-                                  </button>
+                                  <Eye className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+                                  <span>View Interview Details</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    openDetails(item, 'feedback');
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <ClipboardCheck className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                                  <span>View Feedback</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    openFeedback(item);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-[#2563EB] hover:bg-blue-50 cursor-pointer"
+                                >
+                                  <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>
+                                    {item.feedback ? 'Edit Feedback & Result' : 'Add Feedback'}
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    openScheduleNextRound(item);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 cursor-pointer"
+                                >
+                                  <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Schedule Next Round</span>
+                                </button>
 
-                                  <div className="my-1 border-t border-slate-100" />
+                                <div className="my-1 border-t border-slate-100" />
 
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      openStudentProfileForInterview(item);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <User className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                                    <span>View Student Profile</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      openApplicationForInterview(item);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Briefcase className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                                    <span>View Application</span>
-                                  </button>
-                                </div>
-                              )}
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    openStudentProfileForInterview(item);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <User className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                                  <span>View Student Profile</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    openApplicationForInterview(item);
+                                  }}
+                                  className="flex w-full items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Briefcase className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                                  <span>View Application</span>
+                                </button>
+                              </TableActionMenu>
                             </div>
                           </td>
                         </tr>

@@ -9,7 +9,6 @@ import {
   Eye,
   FileText,
   IndianRupee,
-  MoreVertical,
   Plus,
   User,
   UserCheck,
@@ -37,6 +36,7 @@ import {
   downloadTextFile,
 } from '../../components/admin/students/StudentSharedComponents';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { TableActionMenu } from '../../components/common/TableActionMenu';
 import {
   computePlacedStudentsStats,
   exportPlacementsToCsv,
@@ -56,12 +56,7 @@ export function AdminPlacedStudents() {
   );
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [openMenu, setOpenMenu] = useState<{
-    id: string;
-    top: number;
-    left: number;
-    openUpward: boolean;
-  } | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
 
@@ -90,46 +85,6 @@ export function AdminPlacedStudents() {
   useEffect(() => {
     setPage(1);
   }, [filters, pageSize]);
-
-  useEffect(() => {
-    if (!openMenu) return;
-    const handleOutside = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (!target?.closest('[data-placement-action-menu]')) {
-        setOpenMenu(null);
-      }
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenMenu(null);
-    };
-    const handleDismiss = () => setOpenMenu(null);
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleKey);
-    window.addEventListener('scroll', handleDismiss, true);
-    window.addEventListener('resize', handleDismiss);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleKey);
-      window.removeEventListener('scroll', handleDismiss, true);
-      window.removeEventListener('resize', handleDismiss);
-    };
-  }, [openMenu]);
-
-  const toggleRowMenu = (id: string, trigger: HTMLButtonElement) => {
-    setOpenMenu((prev) => {
-      if (prev?.id === id) return null;
-      const rect = trigger.getBoundingClientRect();
-      const menuWidth = 208;
-      const openUpward = window.innerHeight - rect.bottom < 300;
-      const left = Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12));
-      return {
-        id,
-        top: openUpward ? rect.top - 6 : rect.bottom + 6,
-        left,
-        openUpward,
-      };
-    });
-  };
 
   const updateFilter = <K extends keyof PlacementsFilterCriteria>(
     key: K,
@@ -341,7 +296,7 @@ export function AdminPlacedStudents() {
                       const hasOfferDoc = item.documents.some(
                         (d) => d.category === 'Offer Letter'
                       );
-                      const isMenuOpen = openMenu?.id === item.id;
+                      const isMenuOpen = openMenuId === item.id;
 
                       return (
                         <tr
@@ -405,10 +360,7 @@ export function AdminPlacedStudents() {
                             <JoiningStatusBadge status={item.joiningStatus} />
                           </td>
                           <td className="px-3 py-3 text-right whitespace-nowrap">
-                            <div
-                              className="inline-flex items-center justify-end gap-1"
-                              data-placement-action-menu
-                            >
+                            <div className="inline-flex items-center justify-end gap-1">
                               <button
                                 type="button"
                                 onClick={() => workspace.openDetails(item, 'overview')}
@@ -418,127 +370,117 @@ export function AdminPlacedStudents() {
                               >
                                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
-                              <button
-                                type="button"
-                                onClick={(e) => toggleRowMenu(item.id, e.currentTarget)}
-                                aria-label={`More actions for ${stu?.fullName ?? item.placementCode}`}
-                                aria-expanded={isMenuOpen}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 cursor-pointer"
+                              <TableActionMenu
+                                isOpen={isMenuOpen}
+                                onToggle={() =>
+                                  setOpenMenuId((prev) => (prev === item.id ? null : item.id))
+                                }
+                                onClose={() => setOpenMenuId(null)}
+                                triggerAriaLabel={`More actions for ${stu?.fullName ?? item.placementCode}`}
+                                triggerSize="md"
+                                iconVariant="vertical"
+                                menuClassName="w-52 text-left text-xs"
                               >
-                                <MoreVertical className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-
-                              {isMenuOpen && openMenu && (
-                                <div
-                                  role="menu"
-                                  style={{
-                                    top: openMenu.top,
-                                    left: openMenu.left,
-                                    transform: openMenu.openUpward ? 'translateY(-100%)' : undefined,
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    workspace.openDetails(item, 'overview');
                                   }}
-                                  className="fixed z-50 w-52 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg text-left text-xs"
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
                                 >
+                                  <Eye className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>View Placement Details</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    workspace.openStudentProfile(item);
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <User className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>View Student Profile</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    navigate('/admin/companies');
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Building2 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>View Company</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    workspace.openEditPlacement(item);
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Edit3 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>Edit Placement</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    workspace.openUpdateJoining(item);
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <UserCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                                  <span>Update Joining Status</span>
+                                </button>
+                                {hasOfferDoc && (
                                   <button
                                     type="button"
                                     role="menuitem"
                                     onClick={() => {
-                                      setOpenMenu(null);
-                                      workspace.openDetails(item, 'overview');
+                                      setOpenMenuId(null);
+                                      workspace.openOfferLetter(item);
                                     }}
                                     className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
                                   >
-                                    <Eye className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>View Placement Details</span>
+                                    <FileText className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+                                    <span>View Offer Letter</span>
                                   </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenu(null);
-                                      workspace.openStudentProfile(item);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <User className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>View Student Profile</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenu(null);
-                                      navigate('/admin/companies');
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Building2 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>View Company</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenu(null);
-                                      workspace.openEditPlacement(item);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Edit3 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>Edit Placement</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenu(null);
-                                      workspace.openUpdateJoining(item);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <UserCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                                    <span>Update Joining Status</span>
-                                  </button>
-                                  {hasOfferDoc && (
-                                    <button
-                                      type="button"
-                                      role="menuitem"
-                                      onClick={() => {
-                                        setOpenMenu(null);
-                                        workspace.openOfferLetter(item);
-                                      }}
-                                      className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                    >
-                                      <FileText className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
-                                      <span>View Offer Letter</span>
-                                    </button>
-                                  )}
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenu(null);
-                                      workspace.handleDownloadRecord(item);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Download className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>Download Placement Details</span>
-                                  </button>
-                                  <div className="my-1 border-t border-slate-100" />
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenu(null);
-                                      workspace.openCancelPlacement(item);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-rose-700 hover:bg-rose-50 cursor-pointer"
-                                  >
-                                    <XCircle className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
-                                    <span>Cancel Placement</span>
-                                  </button>
-                                </div>
-                              )}
+                                )}
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    workspace.handleDownloadRecord(item);
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Download className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>Download Placement Details</span>
+                                </button>
+                                <div className="my-1 border-t border-slate-100" />
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    workspace.openCancelPlacement(item);
+                                  }}
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-rose-700 hover:bg-rose-50 cursor-pointer"
+                                >
+                                  <XCircle className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
+                                  <span>Cancel Placement</span>
+                                </button>
+                              </TableActionMenu>
                             </div>
                           </td>
                         </tr>

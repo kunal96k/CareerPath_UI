@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Clock,
@@ -6,7 +6,6 @@ import {
   Edit3,
   Eye,
   FileText,
-  MoreHorizontal,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -35,6 +34,7 @@ import {
 import { EmptyState } from '../../components/common/EmptyState';
 import { Modal } from '../../components/common/Modal';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { TableActionMenu } from '../../components/common/TableActionMenu';
 import { useAdminStudents } from '../../context/AdminStudentsContext';
 import {
   STUDENT_BATCHES,
@@ -79,22 +79,6 @@ export function AdminAllStudents() {
   const [toast, setToast] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(
     null
   );
-
-  const menuContainerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!openMenuId) return;
-    const handleOutside = (event: MouseEvent) => {
-      if (
-        menuContainerRef.current &&
-        !menuContainerRef.current.contains(event.target as Node)
-      ) {
-        setOpenMenuId(null);
-      }
-    };
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, [openMenuId]);
 
   const showToast = (type: 'success' | 'error' | 'info', message: string) => {
     setToast({ type, message });
@@ -519,113 +503,101 @@ export function AdminAllStudents() {
                             <AccountStatusBadge status={student.accountStatus} />
                           </td>
                           <td className="py-3 pl-2.5 pr-4 text-right whitespace-nowrap">
-                            <div
-                              className="relative inline-block text-left"
-                              ref={isMenuOpen ? menuContainerRef : undefined}
-                            >
-                              <button
-                                type="button"
-                                onClick={() =>
+                            <div className="relative inline-block text-left">
+                              <TableActionMenu
+                                isOpen={isMenuOpen}
+                                onToggle={() =>
                                   setOpenMenuId((prev) => (prev === student.id ? null : student.id))
                                 }
-                                aria-label={`Actions for ${student.fullName}`}
-                                aria-expanded={isMenuOpen}
-                                aria-haspopup="menu"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
+                                onClose={() => setOpenMenuId(null)}
+                                triggerAriaLabel={`Actions for ${student.fullName}`}
+                                menuAriaLabel={`Student actions for ${student.fullName}`}
+                                triggerSize="md"
+                                menuClassName="w-48 text-left"
                               >
-                                <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-                              </button>
-
-                              {isMenuOpen && (
-                                <div
-                                  role="menu"
-                                  aria-label={`Student actions for ${student.fullName}`}
-                                  className="absolute right-0 mt-1.5 w-48 rounded-xl border border-slate-200 bg-white py-1.5 shadow-[0_12px_32px_rgba(15,23,42,0.14)] z-30"
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setDetailsStudent(student);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer text-left"
                                 >
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      setDetailsStudent(student);
-                                    }}
-                                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer text-left"
-                                  >
-                                    <Eye className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>View Details</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      navigate(`/admin/students/add?edit=${student.id}`);
-                                    }}
-                                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer text-left"
-                                  >
-                                    <Edit3 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>Edit Student</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      navigate(`/admin/students/profiles?student=${student.id}`);
-                                    }}
-                                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer text-left"
-                                  >
-                                    <UserCircle2 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>View Profile</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      navigate(`/admin/students/resumes?student=${student.id}`);
-                                    }}
-                                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer text-left"
-                                  >
-                                    <FileText className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>Manage Resume</span>
-                                  </button>
-                                  <div className="my-1 border-t border-slate-100" />
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      setToggleTarget(student);
-                                    }}
-                                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer text-left"
-                                  >
-                                    {student.accountStatus === 'Active' ? (
-                                      <>
-                                        <UserX className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
-                                        <span>Deactivate</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <UserCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                                        <span>Activate</span>
-                                      </>
-                                    )}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      setDeleteTarget(student);
-                                    }}
-                                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer text-left"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>Delete Student</span>
-                                  </button>
-                                </div>
-                              )}
+                                  <Eye className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>View Details</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    navigate(`/admin/students/add?edit=${student.id}`);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer text-left"
+                                >
+                                  <Edit3 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>Edit Student</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    navigate(`/admin/students/profiles?student=${student.id}`);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer text-left"
+                                >
+                                  <UserCircle2 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>View Profile</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    navigate(`/admin/students/resumes?student=${student.id}`);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer text-left"
+                                >
+                                  <FileText className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>Manage Resume</span>
+                                </button>
+                                <div className="my-1 border-t border-slate-100" />
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setToggleTarget(student);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer text-left"
+                                >
+                                  {student.accountStatus === 'Active' ? (
+                                    <>
+                                      <UserX className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+                                      <span>Deactivate</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <UserCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                                      <span>Activate</span>
+                                    </>
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setDeleteTarget(student);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer text-left"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Delete Student</span>
+                                </button>
+                              </TableActionMenu>
                             </div>
                           </td>
                         </tr>

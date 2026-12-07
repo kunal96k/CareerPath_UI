@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -10,7 +10,6 @@ import {
   FileCheck2,
   FileText,
   Handshake,
-  MoreHorizontal,
   Plus,
   Power,
   RefreshCw,
@@ -42,6 +41,7 @@ import {
   type StatStripItem,
 } from '../../components/admin/students/StudentSharedComponents';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { TableActionMenu } from '../../components/common/TableActionMenu';
 import { useAdminCompanies } from '../../context/AdminCompaniesContext';
 import {
   AGREEMENT_STATUS_OPTIONS,
@@ -84,7 +84,6 @@ export function AdminAllCompanies() {
 
   // Row dropdown menu state
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Company details modal state
   const [detailsCompanyId, setDetailsCompanyId] = useState<string | null>(null);
@@ -93,24 +92,6 @@ export function AdminAllCompanies() {
   // Confirmation dialog states
   const [statusTarget, setStatusTarget] = useState<CompanyRecord | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CompanyRecord | null>(null);
-
-  useEffect(() => {
-    if (!openMenuId) return;
-    const handleOutside = (e: MouseEvent) => {
-      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
-        setOpenMenuId(null);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenMenuId(null);
-    };
-    document.addEventListener('mousedown', handleOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [openMenuId]);
 
   const stats = useMemo(() => computeCompanySummaryStats(companies), [companies]);
 
@@ -492,11 +473,9 @@ export function AdminAllCompanies() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
-                    {pagination.pageItems.map((company, rowIdx) => {
+                    {pagination.pageItems.map((company) => {
                       const primaryRecruiter = getPrimaryRecruiterForCompany(company.id, contacts);
                       const expired = isAgreementExpired(company.agreement);
-                      const openUpward =
-                        pagination.pageItems.length > 2 && rowIdx >= pagination.pageItems.length - 2;
                       const isMenuOpen = openMenuId === company.id;
 
                       return (
@@ -594,102 +573,88 @@ export function AdminAllCompanies() {
                           </td>
 
                           <td className="py-3 pl-2 pr-4 text-right">
-                            <div
-                              ref={isMenuOpen ? menuContainerRef : undefined}
-                              className="relative inline-block text-left"
-                            >
-                              <button
-                                type="button"
-                                aria-haspopup="menu"
-                                aria-expanded={isMenuOpen}
-                                aria-label={`Actions for ${company.name}`}
-                                onClick={() =>
+                            <div className="relative inline-block text-left">
+                              <TableActionMenu
+                                isOpen={isMenuOpen}
+                                onToggle={() =>
                                   setOpenMenuId((prev) => (prev === company.id ? null : company.id))
                                 }
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
+                                onClose={() => setOpenMenuId(null)}
+                                triggerAriaLabel={`Actions for ${company.name}`}
+                                menuAriaLabel={`Company actions for ${company.name}`}
+                                triggerSize="md"
+                                menuClassName="w-48 text-left"
                               >
-                                <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-                              </button>
-
-                              {isMenuOpen && (
-                                <div
-                                  role="menu"
-                                  aria-label={`Company actions for ${company.name}`}
-                                  className={`absolute right-0 z-30 w-48 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg ${
-                                    openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-                                  }`}
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => openDetails(company, 'overview')}
+                                  className="flex w-full items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
                                 >
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => openDetails(company, 'overview')}
-                                    className="flex w-full items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Eye className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>View Company</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      navigate(`/admin/companies/add?edit=${company.id}`);
-                                    }}
-                                    className="flex w-full items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Edit3 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>Edit Company</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      navigate(`/admin/companies/contacts?company=${company.id}`);
-                                    }}
-                                    className="flex w-full items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>Manage Contacts</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => openDetails(company, 'agreements')}
-                                    className="flex w-full items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <FileText className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>View Agreements</span>
-                                  </button>
-                                  <div className="my-1 border-t border-slate-100" />
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      setStatusTarget(company);
-                                    }}
-                                    className="flex w-full items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-                                  >
-                                    <Power className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                                    <span>
-                                      {company.companyStatus === 'Active' ? 'Deactivate' : 'Activate'}
-                                    </span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      setDeleteTarget(company);
-                                    }}
-                                    className="flex w-full items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>Delete Company</span>
-                                  </button>
-                                </div>
-                              )}
+                                  <Eye className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>View Company</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    navigate(`/admin/companies/add?edit=${company.id}`);
+                                  }}
+                                  className="flex w-full items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Edit3 className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>Edit Company</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    navigate(`/admin/companies/contacts?company=${company.id}`);
+                                  }}
+                                  className="flex w-full items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>Manage Contacts</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => openDetails(company, 'agreements')}
+                                  className="flex w-full items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <FileText className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>View Agreements</span>
+                                </button>
+                                <div className="my-1 border-t border-slate-100" />
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setStatusTarget(company);
+                                  }}
+                                  className="flex w-full items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                >
+                                  <Power className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                                  <span>
+                                    {company.companyStatus === 'Active' ? 'Deactivate' : 'Activate'}
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setDeleteTarget(company);
+                                  }}
+                                  className="flex w-full items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Delete Company</span>
+                                </button>
+                              </TableActionMenu>
                             </div>
                           </td>
                         </tr>
